@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Part-Part-Whole Addition Game (1-10)</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%);
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #1e293b;
+  }
+  .game-container {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    max-width: 820px;
+    width: 100%;
+    padding: 28px;
+    text-align: center;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 14px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 0;
+    color: #0369a1;
+  }
+  .score-board {
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    border-radius: 14px;
+    padding: 8px 18px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #0284c7;
+  }
+  .instructions {
+    font-size: 1.15rem;
+    margin: 10px 0 20px;
+    color: #334155;
+    font-weight: 500;
+  }
+  .equation-banner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: #fef3c7;
+    border: 3px solid #f59e0b;
+    border-radius: 18px;
+    padding: 12px 28px;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #92400e;
+    margin-bottom: 22px;
+  }
+  .num-badge {
+    display: inline-block;
+    min-width: 48px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  }
+  .part1-color { color: #2563eb; }
+  .part2-color { color: #16a34a; }
+  .whole-color { color: #d97706; }
+
+  .supply-tray {
+    background: #f8fafc;
+    border: 2px dashed #94a3b8;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 24px;
+    min-height: 82px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+  .supply-label {
+    width: 100%;
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .counter-item {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    touch-action: none;
+  }
+  .counter-item:hover {
+    transform: scale(1.1);
+  }
+  .counter-item:active {
+    cursor: grabbing;
+    transform: scale(0.95);
+  }
+
+  .mat-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .parts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .drop-zone {
+    border-radius: 20px;
+    padding: 14px;
+    min-height: 135px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .drop-zone.drag-over {
+    filter: brightness(0.95);
+    transform: scale(1.01);
+  }
+  .part1-zone {
+    background: #eff6ff;
+    border: 3px dashed #3b82f6;
+  }
+  .part2-zone {
+    background: #f0fdf4;
+    border: 3px dashed #22c55e;
+  }
+  .whole-zone {
+    background: #fffbeb;
+    border: 3px solid #f59e0b;
+    min-height: 145px;
+  }
+  .zone-header {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    padding: 0 6px;
+  }
+  .count-pill {
+    background: rgba(255,255,255,0.9);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .items-holder {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 75px;
+  }
+
+  .answer-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .answer-label {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .number-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .num-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .num-btn:hover {
+    background: #e0f2fe;
+    border-color: #0284c7;
+  }
+  .num-btn.selected {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0369a1;
+    transform: scale(1.08);
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 26px;
+    border: none;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+  .btn-check {
+    background: #16a34a;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+  }
+  .btn-clear {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .btn-next {
+    background: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    display: none;
+  }
+
+  .feedback {
+    margin-top: 18px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    min-height: 32px;
+    padding: 8px 16px;
+    border-radius: 12px;
+  }
+  .feedback.success {
+    background: #dcfce7;
+    color: #15803d;
+  }
+  .feedback.error {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .tip-text {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .parts-row {
+      grid-template-columns: 1fr;
+    }
+    .equation-banner {
+      font-size: 1.5rem;
+      padding: 10px 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <header>
+    <h1>Part-Part-Whole Addition (1–10)</h1>
+    <div class="score-board">Stars Earned: <span id="score">0</span> ⭐</div>
+  </header>
+
+  <p class="instructions" id="instruction-text">
+    Drag the counters into <strong>Part 1</strong> and <strong>Part 2</strong>, then move them together into the <strong>Whole</strong> box!
+  </p>
+
+  <div class="equation-banner">
+    <span class="num-badge part1-color" id="eq-part1">2</span>
+    <span>+</span>
+    <span class="num-badge part2-color" id="eq-part2">3</span>
+    <span>=</span>
+    <span class="num-badge whole-color" id="eq-whole">?</span>
+  </div>
+
+  <!-- Supply Tray -->
+  <div class="supply-tray drop-zone" id="supply-zone" data-zone="supply">
+    <div class="supply-label">Counter Basket (Drag or Tap Counters)</div>
+    <div class="items-holder" id="supply-holder"></div>
+  </div>
+
+  <!-- Part-Part-Whole Mat -->
+  <div class="mat-container">
+    <div class="parts-row">
+      <div class="drop-zone part1-zone" id="part1-zone" data-zone="part1">
+        <div class="zone-header part1-color">
+          <span>Part 1 (Target: <span id="target-p1">2</span>)</span>
+          <span class="count-pill">Count: <span id="count-p1">0</span></span>
+        </div>
+        <div class="items-holder" id="part1-holder"></div>
+      </div>
+
+      <div class="drop-zone part2-zone" id="part2-zone" data-zone="part2">
+        <div class="zone-header part2-color">
+          <span>Part 2 (Target: <span id="target-p2">3</span>)</span>
+          <span class="count-pill">Count: <span id="count-p2">0</span></span>
+        </div>
+        <div class="items-holder" id="part2-holder"></div>
+      </div>
+    </div>
+
+    <div class="drop-zone whole-zone" id="whole-zone" data-zone="whole">
+      <div class="zone-header whole-color">
+        <span>Whole (Combine Both Parts Here)</span>
+        <span class="count-pill">Total Count: <span id="count-whole">0</span></span>
+      </div>
+      <div class="items-holder" id="whole-holder"></div>
+    </div>
+  </div>
+
+  <!-- Number Selection -->
+  <div class="answer-row">
+    <span class="answer-label">Select the Whole Number:</span>
+    <div class="number-buttons" id="number-buttons"></div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="controls">
+    <button class="btn btn-clear" onclick="resetCurrentRound()">Reset Counters</button>
+    <button class="btn btn-check" id="check-btn" onclick="checkAnswer()">Check Answer</button>
+    <button class="btn btn-next" id="next-btn" onclick="nextRound()">Next Problem ➔</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+  <div class="tip-text">Tip: Drag counters between boxes, or click/tap a counter to advance it from Basket ➔ Part ➔ Whole!</div>
+</div>
+
+<script>
+  const emojis = ['🍎', '⭐', '🐸', '🍓', '🚀', '🐶', '🍩', '🦋', '⚽', '🌻'];
+  let part1 = 2;
+  let part2 = 3;
+  let whole = 5;
+  let score = 0;
+  let selectedAnswer = null;
+  let currentEmoji = '🍎';
+  let draggedItem = null;
+
+  // Build number buttons 1 to 10
+  const numberButtonsContainer = document.getElementById('number-buttons');
+  for (let i = 1; i <= 10; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'num-btn';
+    btn.textContent = i;
+    btn.onclick = () => selectNumber(i, btn);
+    numberButtonsContainer.appendChild(btn);
+  }
+
+  function selectNumber(num, btnElement) {
+    selectedAnswer = num;
+    document.getElementById('eq-whole').textContent = num;
+    document.querySelectorAll('.num-btn').forEach(b => b.classList.remove('selected'));
+    btnElement.classList.add('selected');
+  }
+
+  function generateProblem() {
+    // Generate two positive integers whose sum is between 2 and 10
+    whole = Math.floor(Math.random() * 9) + 2; // 2 to 10
+    part1 = Math.floor(Math.random() * (whole - 1)) + 1; // 1 to whole-1
+    part2 = whole - part1;
+    currentEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+    resetCurrentRound();
+  }
+
+  function resetCurrentRound() {
+    selectedAnswer = null;
+    document.getElementById('eq-part1').textContent = part1;
+    document.getElementById('eq-part2').textContent = part2;
+    document.getElementById('eq-whole').textContent = '?';
+    document.getElementById('target-p1').textContent = part1;
+    document.getElementById('target-p2').textContent = part2;
+
+    document.querySelectorAll('.num-btn').forEach(b => b.classList.remove('selected'));
+    const fb = document.getElementById('feedback');
+    fb.textContent = '';
+    fb.className = 'feedback';
+
+    document.getElementById('check-btn').style.display = 'inline-block';
+    document.getElementById('next-btn').style.display = 'none';
+
+    // Clear all holders
+    ['supply-holder', 'part1-holder', 'part2-holder', 'whole-holder'].forEach(id => {
+      document.getElementById(id).innerHTML = '';
+    });
+
+    // Create 10 counters in the supply basket
+    const supplyHolder = document.getElementById('supply-holder');
+    for (let i = 0; i < 10; i++) {
+      const item = document.createElement('div');
+      item.className = 'counter-item';
+      item.textContent = currentEmoji;
+      item.draggable = true;
+      item.id = 'counter-' + i;
+
+      // Drag events
+      item.addEventListener('dragstart', (e) => {
+        draggedItem = item;
+        e.dataTransfer.setData('text/plain', item.id);
+      });
+
+      // Click/Tap accessibility fallback for tablets/interactive whiteboards
+      item.addEventListener('click', () => handleTapMove(item));
+
+      supplyHolder.appendChild(item);
+    }
+    updateCounts();
+  }
+
+  function handleTapMove(item) {
+    const parentId = item.parentElement.id;
+    const p1Count = document.getElementById('part1-holder').children.length;
+    const p2Count = document.getElementById('part2-holder').children.length;
+
+    if (parentId === 'supply-holder') {
+      if (p1Count < part1) {
+        document.getElementById('part1-holder').appendChild(item);
+      } else if (p2Count < part2) {
+        document.getElementById('part2-holder').appendChild(item);
+      } else {
+        document.getElementById('whole-holder').appendChild(item);
+      }
+    } else if (parentId === 'part1-holder' || parentId === 'part2-holder') {
+      document.getElementById('whole-holder').appendChild(item);
+    } else {
+      document.getElementById('supply-holder').appendChild(item);
+    }
+    updateCounts();
+  }
+
+  // Setup drop zones
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('drag-over');
+    });
+
+    zone.addEventListener('dragleave', () => {
+      zone.classList.remove('drag-over');
+    });
+
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain');
+      const item = document.getElementById(id) || draggedItem;
+      if (item) {
+        const holder = zone.querySelector('.items-holder');
+        holder.appendChild(item);
+        updateCounts();
+      }
+    });
+  });
+
+  function updateCounts() {
+    const p1 = document.getElementById('part1-holder').children.length;
+    const p2 = document.getElementById('part2-holder').children.length;
+    const w = document.getElementById('whole-holder').children.length;
+
+    document.getElementById('count-p1').textContent = p1;
+    document.getElementById('count-p2').textContent = p2;
+    document.getElementById('count-whole').textContent = w;
+  }
+
+  function checkAnswer() {
+    const fb = document.getElementById('feedback');
+    const p1 = document.getElementById('part1-holder').children.length;
+    const p2 = document.getElementById('part2-holder').children.length;
+    const w = document.getElementById('whole-holder').children.length;
+
+    if (selectedAnswer === null) {
+      fb.textContent = 'Please select a number for the Whole first!';
+      fb.className = 'feedback error';
+      return;
+    }
+
+    // Check if counters were used to model the whole or parts + whole
+    const modeledCorrectly = (w === whole) || (p1 === part1 && p2 === part2);
+
+    if (selectedAnswer === whole && modeledCorrectly) {
+      score++;
+      document.getElementById('score').textContent = score;
+      fb.textContent = `🎉 Great job! ${part1} + ${part2} = ${whole}!`;
+      fb.className = 'feedback success';
+      document.getElementById('check-btn').style.display = 'none';
+      document.getElementById('next-btn').style.display = 'inline-block';
+    } else if (selectedAnswer !== whole) {
+      fb.textContent = `Not quite! Count all the counters in both parts together and try again.`;
+      fb.className = 'feedback error';
+    } else {
+      fb.textContent = `Right number (${whole})! Make sure your counters match Part 1 (${part1}) and Part 2 (${part2}) or combine into the Whole box (${whole}).`;
+      fb.className = 'feedback error';
+    }
+  }
+
+  function nextRound() {
+    generateProblem();
+  }
+
+  // Initialize first game
+  generateProblem();
+</script>
+
+</body>
+</html>
